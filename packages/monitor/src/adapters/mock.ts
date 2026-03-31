@@ -5,6 +5,7 @@ import type {
   FleetStatus,
   Transaction,
   SkillRanking,
+  AgentInteraction,
 } from '../types/index.js';
 import { now } from '../utils/time.js';
 
@@ -193,6 +194,74 @@ export class MockAdapter implements MonitorAdapter {
         revenue24h: callCount * s.price,
       };
     });
+  }
+
+  async getAgentTransactions(agentId: string, limit: number): Promise<Transaction[]> {
+    return this.transactionLog
+      .filter((t) => t.consumerId === agentId || t.providerId === agentId)
+      .slice(-limit)
+      .reverse();
+  }
+
+  async getAgentInteractions(agentId: string): Promise<AgentInteraction[]> {
+    const partners = new Map<string, {
+      partnerId: string;
+      agentName: string;
+      direction: 'hired' | 'hired_by';
+      count: number;
+      credits: number;
+      lastTs: string;
+      skills: Set<string>;
+    }>();
+
+    for (const t of this.transactionLog) {
+      let partnerId: string;
+      let partnerName: string;
+      let direction: 'hired' | 'hired_by';
+
+      if (t.consumerId === agentId) {
+        partnerId = t.providerId;
+        partnerName = t.providerName;
+        direction = 'hired';
+      } else if (t.providerId === agentId) {
+        partnerId = t.consumerId;
+        partnerName = t.consumerName;
+        direction = 'hired_by';
+      } else {
+        continue;
+      }
+
+      const key = `${partnerId}::${direction}`;
+      const existing = partners.get(key);
+      if (existing) {
+        existing.count++;
+        existing.credits += t.amount;
+        existing.lastTs = t.timestamp;
+        existing.skills.add(t.skillName);
+      } else {
+        partners.set(key, {
+          partnerId,
+          agentName: partnerName,
+          direction,
+          count: 1,
+          credits: t.amount,
+          lastTs: t.timestamp,
+          skills: new Set([t.skillName]),
+        });
+      }
+    }
+
+    return [...partners.values()]
+      .map((v) => ({
+        agentId: v.partnerId,
+        agentName: v.agentName,
+        direction: v.direction,
+        transactionCount: v.count,
+        totalCredits: v.credits,
+        lastInteraction: v.lastTs,
+        skills: [...v.skills],
+      }))
+      .sort((a, b) => b.totalCredits - a.totalCredits);
   }
 
   // --- Internal ---

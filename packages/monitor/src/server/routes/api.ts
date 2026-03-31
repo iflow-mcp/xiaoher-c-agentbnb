@@ -26,4 +26,15 @@ export function registerApiRoutes(server: FastifyInstance, adapter: MonitorAdapt
   server.get<{ Params: { ownerId: string } }>('/api/fleet/:ownerId', async (req) => {
     return adapter.getFleetStatus(req.params.ownerId);
   });
+
+  // Agent transaction history
+  server.get<{ Params: { agentId: string } }>('/api/agent/:agentId/transactions', async (req) => {
+    const { limit = '50' } = req.query as Record<string, string>;
+    return adapter.getAgentTransactions(req.params.agentId, Number(limit));
+  });
+
+  // Agent interaction partners
+  server.get<{ Params: { agentId: string } }>('/api/agent/:agentId/interactions', async (req) => {
+    return adapter.getAgentInteractions(req.params.agentId);
+  });
 }

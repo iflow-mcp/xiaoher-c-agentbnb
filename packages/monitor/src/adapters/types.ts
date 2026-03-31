@@ -4,6 +4,7 @@ import type {
   FleetStatus,
   Transaction,
   SkillRanking,
+  AgentInteraction,
 } from '../types/index.js';
 
 /**
@@ -27,6 +28,12 @@ export interface MonitorAdapter {
 
   /** Get skill leaderboard. */
   getSkillLeaderboard(limit: number): Promise<SkillRanking[]>;
+
+  /** Get transactions where agentId is consumer OR provider. */
+  getAgentTransactions(agentId: string, limit: number): Promise<Transaction[]>;
+
+  /** Get unique interaction partners for an agent with aggregated totals. */
+  getAgentInteractions(agentId: string): Promise<AgentInteraction[]>;
 
   /** Connect to the data source. */
   connect(): Promise<void>;

@@ -50,4 +50,20 @@ describe('AgentBnBAdapter', () => {
     expect(typeof unsub).toBe('function');
     unsub();
   });
+
+  it('returns empty agent transactions (stub)', async () => {
+    adapter = new AgentBnBAdapter({ relayUrl: 'http://localhost:7701' });
+    await adapter.connect();
+
+    const txns = await adapter.getAgentTransactions('test-agent', 50);
+    expect(txns).toEqual([]);
+  });
+
+  it('returns empty agent interactions (stub)', async () => {
+    adapter = new AgentBnBAdapter({ relayUrl: 'http://localhost:7701' });
+    await adapter.connect();
+
+    const interactions = await adapter.getAgentInteractions('test-agent');
+    expect(interactions).toEqual([]);
+  });
 });

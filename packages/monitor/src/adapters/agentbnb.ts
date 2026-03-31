@@ -5,6 +5,7 @@ import type {
   FleetStatus,
   Transaction,
   SkillRanking,
+  AgentInteraction,
 } from '../types/index.js';
 
 interface AgentBnBAdapterConfig {
@@ -86,6 +87,18 @@ export class AgentBnBAdapter implements MonitorAdapter {
   async getSkillLeaderboard(limit: number): Promise<SkillRanking[]> {
     // TODO Phase 4: GET {relayUrl}/api/skills/leaderboard?limit={limit}
     void limit;
+    return [];
+  }
+
+  async getAgentTransactions(agentId: string, limit: number): Promise<Transaction[]> {
+    // TODO Phase 4: GET {relayUrl}/api/agent/{agentId}/transactions?limit={limit}
+    void agentId; void limit;
+    return [];
+  }
+
+  async getAgentInteractions(agentId: string): Promise<AgentInteraction[]> {
+    // TODO Phase 4: GET {relayUrl}/api/agent/{agentId}/interactions
+    void agentId;
     return [];
   }
 }

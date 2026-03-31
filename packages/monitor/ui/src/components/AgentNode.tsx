@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { FleetAgent } from '../hooks/useFleet';
 
 interface AgentNodeProps {
@@ -6,7 +7,7 @@ interface AgentNodeProps {
 
 export function AgentNode({ agent }: AgentNodeProps) {
   return (
-    <div className="card">
+    <Link to={`/agent/${agent.agentId}`} className="card block cursor-pointer hover:border-monitor-info/50 transition-colors">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <span
@@ -52,6 +53,6 @@ export function AgentNode({ agent }: AgentNodeProps) {
           <div className="text-[10px] text-monitor-muted">active</div>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

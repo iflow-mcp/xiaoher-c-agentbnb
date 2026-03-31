@@ -128,3 +128,14 @@ export interface SkillRanking {
   successRate: number;
   revenue24h: number;
 }
+
+export interface AgentInteraction {
+  agentId: string;
+  agentName: string;
+  /** 'hired' = this agent consumed their skill; 'hired_by' = they consumed ours */
+  direction: 'hired' | 'hired_by';
+  transactionCount: number;
+  totalCredits: number;
+  lastInteraction: string;
+  skills: string[];
+}
